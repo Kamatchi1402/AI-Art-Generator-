@@ -1,0 +1,39 @@
+# AI Art Generator without any external module
+
+# Function to read BMP image
+def read_bmp(filename):
+    with open(filename, "rb") as f:
+        bmp = f.read()
+    header = bmp[:54]  # BMP header
+    data = bytearray(bmp[54:])  # Pixel data
+    return header, data
+
+# Function to write BMP image
+def write_bmp(filename, header, data):
+    with open(filename, "wb") as f:
+        f.write(header + data)
+
+# Function to apply random color shifts (artistic effect)
+def random_art_effect(data, intensity=30):
+    for i in range(0, len(data), 3):  # BMP stores pixels as BGR
+        for j in range(3):  # B, G, R
+            shift = int((2 * intensity * (0.5 - random.random())))
+            val = data[i+j] + shift
+            if val < 0: val = 0
+            if val > 255: val = 255
+            data[i+j] = val
+    return data
+
+import random
+
+# ----------------------
+# Main program
+# ----------------------
+input_file = "input.bmp"   # BMP input image
+output_file = "ai_art_output.bmp"
+
+header, data = read_bmp(input_file)
+data = random_art_effect(data, intensity=50)
+write_bmp(output_file, header, data)
+
+print("AI Art Generated! Check", output_file)
